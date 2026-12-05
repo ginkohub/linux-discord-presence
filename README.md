@@ -193,6 +193,24 @@ Flags:
 - `--no-tray`: Disable system tray registration.
 - `--config <path>`: Path to configuration file.
 - `--socket <path>`: Explicit Discord IPC socket path.
+- `--install`: Write the systemd user unit, enable it, and start it.
+- `--uninstall`: Stop the unit and remove its file.
+
+## Autostart
+
+`--install` copies the binary to `~/.local/bin/linux-discord-presence`, writes `~/.config/systemd/user/linux-discord-presence.service`, enables it, and starts it:
+
+```sh
+linux-discord-presence --install
+```
+
+Run it again after rebuilding to refresh the installed copy. Remove the unit and the copied binary with:
+
+```sh
+linux-discord-presence --uninstall
+```
+
+If `client_id` is empty, the installer creates the config file and warns you to set it before the service starts.
 
 ## Development
 

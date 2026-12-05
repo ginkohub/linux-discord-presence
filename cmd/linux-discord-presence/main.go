@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/ginkohub/linux-discord-presence/internal/app"
 	"github.com/ginkohub/linux-discord-presence/internal/config"
 	"github.com/ginkohub/linux-discord-presence/internal/detect"
+	"github.com/ginkohub/linux-discord-presence/internal/service"
 	"github.com/ginkohub/linux-discord-presence/internal/tray"
 )
 
@@ -30,8 +32,48 @@ func main() {
 		verbose    = flag.Bool("verbose", false, "log window changes and connection attempts")
 		socket     = flag.String("socket", "", "explicit Discord IPC socket path (default: auto-detect)")
 		noTray     = flag.Bool("no-tray", false, "do not create a system tray icon")
+		install    = flag.Bool("install", false, "install and start the systemd user service")
+		uninstall  = flag.Bool("uninstall", false, "stop and remove the systemd user service")
 	)
 	flag.Parse()
+
+	if *install || *uninstall {
+		if *install && *uninstall {
+			log.Fatal("use --install or --uninstall, not both")
+		}
+		if *install {
+			exe, err := executablePath()
+			if err != nil {
+				log.Fatal(err)
+			}
+			if err := service.Install(exe, *configPath); err != nil {
+				log.Fatal(err)
+			}
+			path, _ := service.UnitPath()
+			if bin, err := service.BinaryPath(); err == nil {
+				log.Printf("installed %s", bin)
+			}
+			log.Printf("installed %s", path)
+			log.Printf("enabled and started %s", service.UnitName)
+			cfg, _, err := config.Load(*configPath)
+			switch {
+			case err != nil:
+				log.Printf("warning: %v", err)
+			case cfg.ClientID == "":
+				log.Printf("warning: client_id is empty in %s; set it before the service starts", *configPath)
+			}
+		} else {
+			if err := service.Uninstall(); err != nil {
+				log.Fatal(err)
+			}
+			path, _ := service.UnitPath()
+			log.Printf("removed %s", path)
+			if bin, err := service.BinaryPath(); err == nil {
+				log.Printf("removed %s", bin)
+			}
+		}
+		return
+	}
 
 	cfg, created, err := config.Load(*configPath)
 	if err != nil {
@@ -93,6 +135,17 @@ func main() {
 		Socket:  *socket,
 		Tray:    tr,
 	})
+}
+
+func executablePath() (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	return filepath.Abs(exe)
 }
 
 func stdinIsTerminal() bool {
