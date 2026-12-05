@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -18,11 +19,12 @@ type Window struct {
 
 // Activity is the subset of Discord's rich presence payload used here.
 type Activity struct {
-	Name       string      `json:"name,omitempty"`
-	Details    string      `json:"details,omitempty"`
-	State      string      `json:"state,omitempty"`
-	Timestamps *timestamps `json:"timestamps,omitempty"`
-	Assets     *assets     `json:"assets,omitempty"`
+	Name       string          `json:"name,omitempty"`
+	Details    string          `json:"details,omitempty"`
+	State      string          `json:"state,omitempty"`
+	Timestamps *timestamps     `json:"timestamps,omitempty"`
+	Assets     *assets         `json:"assets,omitempty"`
+	Buttons    []config.Button `json:"buttons,omitempty"`
 }
 
 type timestamps struct {
@@ -128,7 +130,42 @@ func (b *Builder) Build(w Window) (*Activity, bool) {
 			act.Assets.SmallText = truncate(cleanText(smallText), 128)
 		}
 	}
+	act.Buttons = resolveButtons(b.cfg.Buttons)
 	return act, false
+}
+
+// Discord shows at most two buttons and limits their label and URL length.
+const (
+	maxButtons     = 2
+	maxButtonLabel = 32
+	maxButtonURL   = 512
+)
+
+func resolveButtons(in []config.Button) []config.Button {
+	var out []config.Button
+	for _, btn := range in {
+		label := truncate(cleanText(btn.Label), maxButtonLabel)
+		raw := strings.TrimSpace(btn.URL)
+		if label == "" || !validButtonURL(raw) {
+			continue
+		}
+		out = append(out, config.Button{Label: label, URL: raw})
+		if len(out) == maxButtons {
+			break
+		}
+	}
+	return out
+}
+
+func validButtonURL(raw string) bool {
+	if len(raw) > maxButtonURL {
+		return false
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	return (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 func (b *Builder) activityName() string {

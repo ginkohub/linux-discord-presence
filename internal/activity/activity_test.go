@@ -42,6 +42,53 @@ func TestBuildBasic(t *testing.T) {
 	}
 }
 
+func TestBuildDefaultGitHubButton(t *testing.T) {
+	b := testBuilder(t, nil)
+	act := build(b, Window{App: "firefox", Title: "Docs"})
+	if len(act.Buttons) != 1 {
+		t.Fatalf("buttons = %+v, want one", act.Buttons)
+	}
+	btn := act.Buttons[0]
+	if btn.Label != "GitHub" {
+		t.Errorf("label = %q, want GitHub", btn.Label)
+	}
+	if btn.URL != "https://github.com/ginkohub/linux-discord-presence" {
+		t.Errorf("url = %q", btn.URL)
+	}
+}
+
+func TestBuildButtonsFiltersAndCaps(t *testing.T) {
+	b := testBuilder(t, func(c *config.Config) {
+		c.Buttons = []config.Button{
+			{Label: "  GitHub  ", URL: " https://github.com/ginkohub/linux-discord-presence "},
+			{Label: "", URL: "https://example.com/no-label"},
+			{Label: "Bad", URL: "ftp://example.com"},
+			{Label: "Second", URL: "https://example.com"},
+			{Label: "Third", URL: "https://example.com/third"},
+		}
+	})
+	act := build(b, Window{App: "firefox", Title: "Docs"})
+	if len(act.Buttons) != 2 {
+		t.Fatalf("buttons = %+v, want two", act.Buttons)
+	}
+	if act.Buttons[0].Label != "GitHub" || act.Buttons[0].URL != "https://github.com/ginkohub/linux-discord-presence" {
+		t.Errorf("first button not cleaned: %+v", act.Buttons[0])
+	}
+	if act.Buttons[1].Label != "Second" {
+		t.Errorf("second button = %+v, want Second", act.Buttons[1])
+	}
+}
+
+func TestBuildButtonLabelTruncated(t *testing.T) {
+	b := testBuilder(t, func(c *config.Config) {
+		c.Buttons = []config.Button{{Label: strings.Repeat("x", 40), URL: "https://example.com"}}
+	})
+	act := build(b, Window{App: "firefox", Title: "Docs"})
+	if n := len([]rune(act.Buttons[0].Label)); n != maxButtonLabel {
+		t.Errorf("label length = %d, want %d", n, maxButtonLabel)
+	}
+}
+
 func TestBuildSkipsBlacklisted(t *testing.T) {
 	b := testBuilder(t, nil)
 	for _, w := range []Window{

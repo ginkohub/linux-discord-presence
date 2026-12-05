@@ -77,6 +77,12 @@ Example configuration:
   "large_text": "",
   "small_image": "",
   "small_text": "",
+  "buttons": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/ginkohub/linux-discord-presence"
+    }
+  ],
   "window_command": ""
 }
 ```
@@ -97,6 +103,7 @@ Example configuration:
 | `large_text` | `""` | Tooltip for the large image. Defaults to application name. |
 | `small_image` | `""` | Badge icon. When empty, defaults to the detected distro icon. Hidden when it matches `large_image`. |
 | `small_text` | `""` | Tooltip for the badge. Defaults to the activity name. |
+| `buttons` | `[{"label":"GitHub",...}]` | Up to two link buttons. Invalid entries are skipped and extra entries dropped. |
 | `window_command` | `""` | Shell command returning custom JSON for window detection. |
 
 The environment variables `DISCORD_CLIENT_ID` and `PRESENCE_CONFIG` override `client_id` and the configuration file path.

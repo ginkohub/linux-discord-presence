@@ -16,6 +16,12 @@ const AppName = "linux-discord-presence"
 // not name one. Users can replace it with their own application ID.
 const DefaultClientID = "1575694664172830790"
 
+// Button is a link shown under the Discord activity.
+type Button struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
+}
+
 // Config is the on-disk configuration, at
 // ~/.config/linux-discord-presence/config.json by default.
 type Config struct {
@@ -60,6 +66,9 @@ type Config struct {
 	// environment name.
 	SmallText string `json:"small_text"`
 
+	// Buttons are up to two links shown under the activity.
+	Buttons []Button `json:"buttons"`
+
 	// WindowCommand overrides window detection. It is run through `sh -c` and
 	// must print {"app": "...", "title": "...", "pid": 123} to stdout.
 	WindowCommand string `json:"window_command"`
@@ -90,6 +99,9 @@ func Default() Config {
 		HideTitle: []string{},
 		AppNames:  map[string]string{},
 		AppIcons:  map[string]string{},
+		Buttons: []Button{
+			{Label: "GitHub", URL: "https://github.com/ginkohub/linux-discord-presence"},
+		},
 	}
 }
 
