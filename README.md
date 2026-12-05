@@ -30,6 +30,21 @@ Direct build command:
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o linux-discord-presence ./cmd/linux-discord-presence
 ```
 
+## Install from a release
+
+Tagged builds publish static binaries on the [Releases](https://github.com/ginkohub/linux-discord-presence/releases) page for `linux-amd64`, `linux-arm64`, and `linux-armv7`, each with a matching `.sha256` file.
+
+```sh
+asset=linux-discord-presence-linux-amd64   # or -arm64 / -armv7
+base=https://github.com/ginkohub/linux-discord-presence/releases/latest/download
+
+curl -fLO "$base/$asset"
+curl -fLO "$base/$asset.sha256"
+sha256sum -c "$asset.sha256"
+install -Dm755 "$asset" ~/.local/bin/linux-discord-presence
+linux-discord-presence --install
+```
+
 ## Project Layout
 
 ```
@@ -218,4 +233,11 @@ If `client_id` is empty, the installer creates the config file and warns you to 
 
 ```sh
 make test
+```
+
+Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
 ```
