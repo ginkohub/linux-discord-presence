@@ -96,6 +96,7 @@ func main() {
 		}
 		log.Printf("saved client_id to %s", *configPath)
 	}
+	log.Printf("application id: %s", cfg.ClientID)
 
 	builder, err := activity.NewBuilder(cfg)
 	if err != nil {

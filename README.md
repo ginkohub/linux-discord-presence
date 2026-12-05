@@ -44,20 +44,13 @@ internal/tray/               StatusNotifierItem and DBusMenu
 
 ## Configuration
 
-On first run, the tool writes `~/.config/linux-discord-presence/config.json` and prompts for your Application ID:
-
-```sh
-$ linux-discord-presence
-Discord Application ID
-create one at https://discord.com/developers/applications
-> 123456789012345678
-```
+On first run, the tool writes `~/.config/linux-discord-presence/config.json` with the shared Application ID. Set `client_id` or `DISCORD_CLIENT_ID` to use your own Discord application.
 
 Example configuration:
 
 ```json
 {
-  "client_id": "123456789012345678",
+  "client_id": "1575694664172830790",
   "activity_name": "",
   "poll_seconds": 2,
   "show_title": true,
@@ -90,7 +83,7 @@ Example configuration:
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `client_id` | `""` | Discord Application ID. |
+| `client_id` | `"1575694664172830790"` | Discord Application ID. Defaults to the shared app; set your own to use it. |
 | `activity_name` | `""` | Header name (`Playing <name>`). Empty uses the distro name from `/etc/os-release`, e.g. `Debian GNU/Linux 13 (trixie)`. |
 | `poll_seconds` | `2` | Polling interval in seconds. |
 | `show_title` | `true` | Show window title on the second line. |

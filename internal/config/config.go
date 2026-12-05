@@ -12,6 +12,10 @@ import (
 
 const AppName = "linux-discord-presence"
 
+// DefaultClientID is the shared Discord application used when the config does
+// not name one. Users can replace it with their own application ID.
+const DefaultClientID = "1575694664172830790"
+
 // Config is the on-disk configuration, at
 // ~/.config/linux-discord-presence/config.json by default.
 type Config struct {
@@ -68,6 +72,7 @@ type Config struct {
 
 func Default() Config {
 	return Config{
+		ClientID:       DefaultClientID,
 		PollSeconds:    2,
 		ShowTitle:      true,
 		StartTimestamp: true,
@@ -119,8 +124,8 @@ func Load(path string) (cfg *Config, created bool, err error) {
 	if err := json.Unmarshal(data, cfg); err != nil {
 		return nil, false, fmt.Errorf("parse %s: %w", path, err)
 	}
-	if cfg.ClientID == "" {
-		cfg.ClientID = os.Getenv("DISCORD_CLIENT_ID")
+	if env := os.Getenv("DISCORD_CLIENT_ID"); env != "" {
+		cfg.ClientID = env
 	}
 	if cfg.PollSeconds < 1 {
 		cfg.PollSeconds = 2
