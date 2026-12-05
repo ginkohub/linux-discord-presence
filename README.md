@@ -108,6 +108,8 @@ Example configuration:
 
 The environment variables `DISCORD_CLIENT_ID` and `PRESENCE_CONFIG` override `client_id` and the configuration file path.
 
+The file is checked on every poll and reloaded when it changes. A file that fails to parse is logged and the previous settings stay active. Changing `client_id` closes the current connection and republishes under the new application.
+
 ## Window Detection Backends
 
 Backends select automatically at launch:

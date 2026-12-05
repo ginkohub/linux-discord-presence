@@ -18,10 +18,11 @@ import (
 
 // Options controls the run loop.
 type Options struct {
-	DryRun  bool
-	Verbose bool
-	Socket  string
-	Tray    *tray.Tray
+	DryRun     bool
+	Verbose    bool
+	Socket     string
+	ConfigPath string
+	Tray       *tray.Tray
 }
 
 // Resending also notices a Discord restart that kept the socket half open.
@@ -65,9 +66,18 @@ func Run(ctx context.Context, cfg *config.Config, d detect.Detector, builder *ac
 		clearedJSON []byte // activity the user hid from the tray
 		frozenJSON  []byte // activity to keep while frozen
 		wasFrozen   bool
+		configMod   time.Time
+		configSize  int64
+		pollEvery   = cfg.PollInterval()
 	)
 
-	ticker := time.NewTicker(cfg.PollInterval())
+	if opts.ConfigPath != "" {
+		if info, err := os.Stat(opts.ConfigPath); err == nil {
+			configMod, configSize = info.ModTime(), info.Size()
+		}
+	}
+
+	ticker := time.NewTicker(pollEvery)
 	defer ticker.Stop()
 	defer func() {
 		if rpc != nil {
@@ -79,6 +89,42 @@ func Run(ctx context.Context, cfg *config.Config, d detect.Detector, builder *ac
 	}()
 
 	for {
+		if opts.ConfigPath != "" {
+			if info, err := os.Stat(opts.ConfigPath); err == nil &&
+				(!info.ModTime().Equal(configMod) || info.Size() != configSize) {
+				configMod, configSize = info.ModTime(), info.Size()
+				newCfg, _, err := config.Load(opts.ConfigPath)
+				if err != nil {
+					log.Printf("reload config: %v", err)
+				} else if newBuilder, err := activity.NewBuilder(newCfg); err != nil {
+					log.Printf("reload config: %v", err)
+				} else if newDet, err := detect.New(newCfg); err != nil {
+					log.Printf("reload config: %v", err)
+				} else {
+					if newCfg.ClientID != cfg.ClientID {
+						// A different application needs a fresh connection and
+						// must republish instead of reusing the old state.
+						if rpc != nil {
+							_ = rpc.SetActivity(nil)
+							rpc.Close()
+							rpc = nil
+						}
+						shownJSON = []byte("null")
+						sentAny = false
+						nextTry = time.Time{}
+						lastSent = time.Time{}
+						lastConErr = ""
+					}
+					if every := newCfg.PollInterval(); every != pollEvery {
+						pollEvery = every
+						ticker.Reset(every)
+					}
+					cfg, builder, d = newCfg, newBuilder, newDet
+					log.Printf("config reloaded from %s", opts.ConfigPath)
+				}
+			}
+		}
+
 		paused := opts.Tray != nil && opts.Tray.Paused()
 		frozen := opts.Tray != nil && opts.Tray.Frozen()
 

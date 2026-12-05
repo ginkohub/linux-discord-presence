@@ -131,10 +131,11 @@ func main() {
 
 	log.Printf("window backend: %s", det.Name())
 	app.Run(ctx, cfg, det, builder, app.Options{
-		DryRun:  *dryRun,
-		Verbose: *verbose,
-		Socket:  *socket,
-		Tray:    tr,
+		DryRun:     *dryRun,
+		Verbose:    *verbose,
+		Socket:     *socket,
+		ConfigPath: *configPath,
+		Tray:       tr,
 	})
 }
 
