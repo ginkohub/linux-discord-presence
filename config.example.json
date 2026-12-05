@@ -1,0 +1,26 @@
+{
+  "client_id": "",
+  "poll_seconds": 2,
+  "show_title": true,
+  "start_timestamp": true,
+  "blacklist": [
+    "(?i)^discord( |$)",
+    "(?i)^keepass",
+    "(?i)^bitwarden",
+    "(?i)^1password",
+    "(?i)^enpass",
+    "(?i)^password"
+  ],
+  "hide_title": [],
+  "app_names": {
+    "com.mitchellh.ghostty": "Ghostty"
+  },
+  "large_image": "",
+  "large_text": "",
+  "small_image": "",
+  "small_text": "",
+  "window_command": "",
+  "activity_name": "",
+  "auto_app_icon": true,
+  "app_icons": {}
+}
