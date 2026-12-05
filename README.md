@@ -158,7 +158,7 @@ Presence uses two images:
 - `large_image` shows the focused application icon.
 - `small_image` shows the distro icon as a badge.
 
-Both accept a PNG URL or a Developer Portal asset key. When unset, the app picks icons from the [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) CDN, so no upload is required.
+Both accept a PNG URL or a Developer Portal asset key. When unset, the app looks up around 180 common applications and falls back to generic icons (browser, terminal, editor, player, PDF, files) from the [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) CDN, with a few from [selfhst/icons](https://github.com/selfhst/icons), so no upload is required.
 
 Discord draws the small image inside a circle. To keep the logo from touching that edge, the distro badge is routed through [wsrv.nl](https://wsrv.nl), which shrinks the icon and pads it onto a transparent 256x256 square. Only the badge is processed. The large application icon is loaded directly.
 

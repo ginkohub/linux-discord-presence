@@ -32,6 +32,25 @@ func TestResolveAppIcon(t *testing.T) {
 	}
 }
 
+func TestResolveAppIconFullURL(t *testing.T) {
+	icon := resolveAppIcon("zed", "Zed", nil, true)
+	if !strings.HasPrefix(icon, "https://") || !strings.Contains(icon, "selfhst/icons/png/zed.png") {
+		t.Errorf("expected the full zed URL, got %s", icon)
+	}
+	// Desktop-file classes should resolve through their last segment.
+	if icon := resolveAppIcon("org.mozilla.firefox", "Firefox", nil, true); !strings.Contains(icon, "firefox.png") {
+		t.Errorf("expected firefox icon for a reverse-DNS class, got %s", icon)
+	}
+}
+
+func TestAppIconTableHasNoEmptyValues(t *testing.T) {
+	for name, value := range knownAppIcons {
+		if value == "" {
+			t.Errorf("app %q maps to an empty value", name)
+		}
+	}
+}
+
 func TestDistroIconURL(t *testing.T) {
 	cases := map[string]string{
 		"debian":              "debian-linux",
