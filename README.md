@@ -14,7 +14,7 @@ The daemon inspects the active window and updates Discord over the local IPC soc
 ## Requirements
 
 - Discord (stable, PTB, Canary, Flatpak, Snap, or Vesktop) running locally.
-- A Discord Application ID from <https://discord.com/developers/applications>.
+- Optional: your own Discord Application ID from <https://discord.com/developers/applications>. A shared default is built in.
 - Go 1.21 or newer to build.
 
 ## Build
@@ -55,6 +55,7 @@ internal/config/             config load, defaults, validation
 internal/detect/             focused-window backends (X11, Hyprland, Sway/i3, kdotool, command)
 internal/discord/            Discord IPC client and send limiter
 internal/tray/               StatusNotifierItem and DBusMenu
+docs/                        terms of service and privacy policy
 ```
 
 ## Configuration
@@ -241,3 +242,8 @@ Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+## Legal
+
+- [Terms of Service](docs/TERMS.md)
+- [Privacy Policy](docs/PRIVACY.md)
